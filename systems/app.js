@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const PODCAST = 'https://podcast.everydaysystems.com';
-  const keys = ['name', 'family', 'first', 'source', 'activity'];
+  const keys = ['name', 'family', 'first', 'last', 'activity'];
   const defaults = {q: '', families: [], from: '', to: '', sort: 'first', dir: 'asc', page: 1, size: 25};
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const safeURL = value => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
@@ -24,8 +24,18 @@
     }
   }
 
-  function derive(catalog, episodes, pages) {
+  function defaultDirection(key) {
+    return key === 'last' || key === 'activity' ? 'desc' : 'asc';
+  }
+
+  function localDay(now) {
+    return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function derive(catalog, episodes, pages, now = new Date()) {
     validate(catalog, episodes);
+    const today = localDay(now);
+    const byNumber = new Map(episodes.map(ep => [ep.number, ep]));
     return catalog.systems.map(system => {
       const family = catalog.groups.find(g => g.id === system.group);
       const events = [];
@@ -37,7 +47,11 @@
       events.sort((a, b) => a.date.localeCompare(b.date) || a.url.localeCompare(b.url));
       const unique = events.filter((e, i) => !events.slice(0, i).some(p => p.url === e.url && p.date === e.date));
       const homepage = pages.homepages[system.id];
-      return {...system, family: family.label, color: color(family.color), events: unique, first: unique[0]?.date || null, source: unique[0]?.title || null, activity: unique.length, url: safeURL(homepage) ? homepage : `${PODCAST}/?systems=${encodeURIComponent(system.id)}`};
+      const episode = byNumber.get(pages.blurb_episodes?.[system.id]);
+      const blurb = episode?.systems?.focus?.includes(system.id) && episode.blurb;
+      const description = blurb || pages.descriptions?.[system.id] || system.description || '';
+      const latest = unique.findLast(e => day(e.date) <= today);
+      return {...system, description, family: family.label, color: color(family.color), events: unique, latest, last: latest?.date || null, first: unique[0]?.date || null, source: unique[0]?.title || null, activity: unique.length, url: safeURL(homepage) ? homepage : `${PODCAST}/?systems=${encodeURIComponent(system.id)}`};
     });
   }
 
@@ -47,8 +61,8 @@
     state.families = [...new Set((p.get('families') || '').split(','))].filter(id => groups.some(g => g.id === id));
     for (const key of ['from', 'to']) state[key] = validDate(p.get(key)) ? p.get(key) : '';
     // Old links that sorted the separate source-title column now sort its date.
-    state.sort = keys.includes(p.get('sort')) && p.get('sort') !== 'source' ? p.get('sort') : defaults.sort;
-    state.dir = ['asc', 'desc'].includes(p.get('dir')) ? p.get('dir') : state.sort === 'activity' ? 'desc' : 'asc';
+    state.sort = keys.includes(p.get('sort')) ? p.get('sort') : defaults.sort;
+    state.dir = ['asc', 'desc'].includes(p.get('dir')) ? p.get('dir') : defaultDirection(state.sort);
     state.size = [25, 50, 100].includes(Number(p.get('size'))) ? Number(p.get('size')) : defaults.size;
     state.page = Math.min(10000, Math.max(1, parseInt(p.get('page'), 10) || 1));
     return state;
@@ -56,7 +70,7 @@
 
   function selectRows(rows, state) {
     const q = state.q.toLocaleLowerCase();
-    return rows.filter(r => (!state.families.length || state.families.includes(r.group)) && (!state.from || r.first && r.first >= state.from) && (!state.to || r.first && r.first <= state.to) && (!q || [r.name, r.family, ...r.events.map(e => e.title)].join(' ').toLocaleLowerCase().includes(q))).sort((a, b) => {
+    return rows.filter(r => (!state.families.length || state.families.includes(r.group)) && (!state.from || r.first && r.first >= state.from) && (!state.to || r.first && r.first <= state.to) && (!q || [r.name, r.description, r.family, ...r.events.map(e => e.title)].join(' ').toLocaleLowerCase().includes(q))).sort((a, b) => {
       const av = a[state.sort], bv = b[state.sort];
       if (av == null || bv == null) return av == null && bv == null ? a.id.localeCompare(b.id) : av == null ? 1 : -1;
       const cmp = typeof av === 'number' ? av - bv : av.localeCompare(bv);
@@ -65,7 +79,7 @@
   }
 
   function bounds(rows, now = new Date()) {
-    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const today = new Date(localDay(now));
     const dates = rows.flatMap(r => r.events.map(e => e.date)).filter(d => day(d) <= +today).sort();
     const start = dates.length ? `${dates[0].slice(0, 4)}-01-01` : `${today.getUTCFullYear()}-01-01`;
     return {start: day(start), end: +today, year: Number(start.slice(0, 4))};
@@ -73,7 +87,8 @@
 
   function csv(rows) {
     const cell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
-    return [['System', 'System Family', 'First Mentioned', 'References', 'Podcast & Page Timeline'], ...rows.map(r => [r.name, r.family, r.first ? `${r.first} | ${r.events[0].url}` : '', r.activity, r.events.map(e => `${e.date} | ${e.kind} | ${e.title} | ${e.url}`).join('\n')])].map(row => row.map(cell).join(',')).join('\r\n');
+    const dated = event => event ? `${event.date} | ${event.url}` : '';
+    return [['System', 'Description', 'System Family', 'First Mentioned', 'Last Mentioned', 'References', 'Podcast & Page Timeline'], ...rows.map(r => [r.name, r.description, r.family, dated(r.events[0]), dated(r.latest), r.activity, r.events.map(e => `${e.date} | ${e.kind} | ${e.title} | ${e.url}`).join('\n')])].map(row => row.map(cell).join(',')).join('\r\n');
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = {derive, selectRows, readState, bounds, csv, validate}; return; }
 
@@ -112,9 +127,14 @@
     return `<div class="timeline" aria-label="${escape(row.name)} reference timeline${activityLabel}">${span}${marks.join('')}</div><section id="sources-${escape(row.id)}" class="references" aria-label="Sources for ${escape(row.name)}" tabindex="-1" hidden><div class="source-heading"><strong>${escape(row.name)} · ${row.activity} sources</strong><button type="button" data-close-sources="${escape(row.id)}">Close</button></div><a class="podcast-drill" href="${PODCAST}/?systems=${encodeURIComponent(row.id)}">Filter podcast to this system ↗</a><ol>${row.events.map(e => `<li><a href="${escape(e.url)}">${escape(e.title)}</a><small>${e.date} · ${kindLabels[e.kind]}</small></li>`).join('')}</ol></section>`;
   }
 
+  function dateLink(event) {
+    if (!event) return 'Unknown';
+    return `<a href="${escape(event.url)}" title="${escape(event.title)} · ${kindLabels[event.kind]}">${event.date}</a>`;
+  }
+
   function syncURL() {
     const p = new URLSearchParams();
-    for (const key of ['q', 'from', 'to', 'sort', 'dir', 'size', 'page']) if (state[key] !== defaults[key]) p.set(key, state[key]);
+    for (const key of ['q', 'from', 'to', 'sort', 'dir', 'size', 'page']) if (state[key] !== defaults[key] || (key === 'dir' && state.dir !== defaultDirection(state.sort))) p.set(key, state[key]);
     if (state.families.length) p.set('families', state.families.join(','));
     history.replaceState(null, '', location.pathname + (p.size ? '?' + p : '') + location.hash);
   }
@@ -140,7 +160,7 @@
       th.setAttribute('aria-sort', active ? state.dir === 'asc' ? 'ascending' : 'descending' : 'none');
       th.querySelector('.sort-indicator').textContent = active ? state.dir === 'asc' ? '▲' : '▼' : '↕';
     });
-    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name"><a href="${escape(r.url)}">${escape(r.name)}</a></td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td><td class="first-date">${r.first ? `<a href="${escape(r.events[0].url)}" title="${escape(r.events[0].title)} · ${kindLabels[r.events[0].kind]}">${r.first}</a>` : 'Unknown'}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
+    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name"><a href="${escape(r.url)}">${escape(r.name)}</a></td><td class="description">${escape(r.description || '—')}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
     const linkedSources = document.getElementById(location.hash.slice(1));
     if (linkedSources?.classList.contains('references')) setSources(linkedSources, true, false);
     $('pagination').hidden = totalPages <= 1;
@@ -180,7 +200,7 @@
       document.querySelector(`#families [data-family="${CSS.escape(id)}"]`)?.focus();
     }
     if (b.dataset.remove) { const key = b.dataset.remove; if (['q', 'from', 'to'].includes(key)) state[key] = ''; else state.families = state.families.filter(x => x !== key); change(); $('clear').focus(); }
-    if (b.dataset.sort) { const key = b.dataset.sort; state.dir = state.sort === key ? state.dir === 'asc' ? 'desc' : 'asc' : key === 'activity' ? 'desc' : 'asc'; state.sort = key; change(); }
+    if (b.dataset.sort) { const key = b.dataset.sort; state.dir = state.sort === key ? state.dir === 'asc' ? 'desc' : 'asc' : defaultDirection(key); state.sort = key; change(); }
     if (b.dataset.page) { const last = Math.max(1, Math.ceil(filtered.length / state.size)); state.page = ({first: 1, prev: state.page - 1, next: state.page + 1, last})[b.dataset.page]; render(); }
   });
   $('download').addEventListener('click', () => {

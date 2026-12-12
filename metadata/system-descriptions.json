@@ -1,0 +1,207 @@
+{
+  "no-s-diet": {
+    "description": "No snacks, no sweets, no seconds except (sometimes) on days that start with S.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/3/"
+    ]
+  },
+  "intelligent-dietary-defaults": {
+    "description": "Make convenience your friend. Have the makings of a decent meal on hand.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/105/"
+    ]
+  },
+  "surgical-flogging": {
+    "description": "Keep a food log just long enough to find out where the excess is creeping in.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/70/"
+    ]
+  },
+  "no-solitary-snacking": {
+    "episode": 40
+  },
+  "shovelglove": {
+    "description": "Mimic shoveling and butter churning with a sweater-wrapped sledgehammer for 14 minutes each weekday.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/4/"
+    ]
+  },
+  "urban-ranger": {
+    "description": "Make the city your wilderness. Walk to work. Run errands on foot.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/85/"
+    ]
+  },
+  "lawful-good-biker": {
+    "episode": 39
+  },
+  "zeno-exercise-plan": {
+    "description": "Reward yourself for sticking with your exercise routine by doing a tiny bit more.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/90/"
+    ]
+  },
+  "fourteen-minutes": {
+    "description": "Every non-holiday weekday, set a timer for 14 minutes. Do ANY kind of exercise till it rings.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/38/"
+    ]
+  },
+  "glass-ceiling": {
+    "description": "Put a ceiling on your drinking. My variable-height version allows two drinks on S-days, zero otherwise.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/87/"
+    ]
+  },
+  "low-smoking": {
+    "description": "My no-smoking sign has a little gap in it. Three cigarettes at most, on S-days only.",
+    "sources": [
+      "https://everydaysystems.com/lowsmoking/"
+    ]
+  },
+  "weekend-luddite": {
+    "description": "On weekends between breakfast and dinner, don’t use a computer except for certain whitelisted tasks.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/93/"
+    ]
+  },
+  "audiodidact": {
+    "description": "Listen to audiobooks while you do housework. Talk to yourself on walks and record it.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/26/",
+      "https://podcast.everydaysystems.com/episode/27/"
+    ]
+  },
+  "study-habit": {
+    "description": "Make study a lifelong habit. Reclaim those scraps of time with a few flash cards.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/60/"
+    ]
+  },
+  "g-ray-vision": {
+    "episode": 94
+  },
+  "demogorgon-vs-asmodeus": {
+    "episode": 52
+  },
+  "timebox-lord": {
+    "episode": 53
+  },
+  "vc-cat": {
+    "episode": 61
+  },
+  "posifactive": {
+    "episode": 57
+  },
+  "mindful-bagful": {
+    "episode": 65
+  },
+  "spider-hunter": {
+    "episode": 78
+  },
+  "allocation-mind": {
+    "episode": 95
+  },
+  "motive-mixologist": {
+    "episode": 86
+  },
+  "last-wordism": {
+    "episode": 71
+  },
+  "narralogue": {
+    "episode": 106
+  },
+  "right-relationship-robots": {
+    "episode": 66
+  },
+  "apps-for-mentats": {
+    "episode": 75
+  },
+  "my-friend-chatgpt": {
+    "episode": 76
+  },
+  "proactive-procrastination": {
+    "episode": 89
+  },
+  "demihuman": {
+    "description": "Imposter syndrome acting up? Remind yourself, “I’m not a monster – I’m a demihuman.”",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/73/"
+    ]
+  },
+  "practical-panpsychism": {
+    "episode": 98
+  },
+  "digital-methadone": {
+    "episode": 108
+  },
+  "habit-traffic-light": {
+    "episode": 11
+  },
+  "negative-tracking": {
+    "description": "Once the habit’s established, only report the failures. Red light or no light.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/12/"
+    ]
+  },
+  "personal-punch-cards": {
+    "description": "Fit today’s to-do list on one index card. Cross everything off and give yourself a star.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/42/"
+    ]
+  },
+  "habitcal": {
+    "episode": 30
+  },
+  "lifelog": {
+    "episode": 55
+  },
+  "mantrafication": {
+    "description": "Write a contract with yourself. Record yourself saying it. Play it back every morning.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/51/"
+    ]
+  },
+  "loose-lips": {
+    "episode": 58
+  },
+  "good-redundancy": {
+    "episode": 56
+  },
+  "greenishness": {
+    "episode": 96
+  },
+  "microreflection": {
+    "episode": 97
+  },
+  "aristotelian-self-portrait": {
+    "episode": 77
+  },
+  "aristocal": {
+    "episode": 104
+  },
+  "bracket-journaling": {
+    "episode": 99
+  },
+  "chain-self-command": {
+    "description": "Plan the year as a general, the month as an officer. Today you’re the footsoldier.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/18/"
+    ]
+  },
+  "personal-olympics": {
+    "episode": 17
+  },
+  "monthly-resolution": {
+    "description": "Make a New Year’s resolution every month. Screw up in January? Start over in February.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/16/"
+    ]
+  },
+  "scribal-filter": {
+    "episode": 43
+  },
+  "spaghetti-western-allocation": {
+    "episode": 107
+  }
+}

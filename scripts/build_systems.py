@@ -17,6 +17,20 @@ def build(podcast_root):
     catalog = json.loads((podcast_root / 'metadata/systems.json').read_text())
     episodes = json.loads((podcast_root / 'metadata/episodes.json').read_text())
     pages = json.loads((ROOT / 'metadata/system-pages.json').read_text())
+    copy = json.loads((ROOT / 'metadata/system-descriptions.json').read_text())
+    by_number = {e['number']: e for e in episodes}
+    pages['descriptions'] = {}
+    pages['blurb_episodes'] = {}
+    for key, entry in copy.items():
+        if 'episode' in entry:
+            episode = by_number[entry['episode']]
+            if key not in episode['systems']['focus'] or not episode.get('blurb'):
+                raise ValueError(f'Check episode blurb for {key}')
+            pages['blurb_episodes'][key] = episode['number']
+            pages['descriptions'][key] = episode['blurb']
+        else:
+            pages['descriptions'][key] = entry['description']
+    today = date.today().isoformat()
     ids = {s['id'] for s in catalog['systems']}
     groups = {g['id']: g for g in catalog['groups']}
     assert len(ids) == len(catalog['systems']), 'Duplicate system IDs'
@@ -31,15 +45,20 @@ def build(podcast_root):
             rel = e.get('systems', {})
             if s['id'] in rel.get('focus', []) + rel.get('mentions', []) and e.get('release_date'):
                 events.append((e['release_date'], f"#{e['number']}: {e['title']}", f"https://podcast.everydaysystems.com/episode/{e['number']}/"))
-        events = sorted({(event[2], event[0]): event for event in events}.values())
+        events = sorted({(event[2], event[0]): event for event in events}.values(), key=lambda event: (event[0], event[2]))
         first = events[0] if events else None
+        last = next((event for event in reversed(events) if event[0] <= today), None)
         url = pages['homepages'].get(s['id'], first[2] if first else f"https://podcast.everydaysystems.com/?systems={s['id']}")
-        row = f'<tr><td><a href="{escape(url)}">{escape(s["name"])}</a></td><td>{escape(groups[s["group"]]["label"])}</td>'
-        row += '<td class="first-date">'
-        row += f'<a href="{escape(first[2])}" title="{escape(first[1])}">{first[0]}</a>' if first else 'Unknown'
-        row += f'</td><td class="reference-count">{len(events)}</td><td>Enable JavaScript for the timeline.</td></tr>'
+        description = pages['descriptions'].get(s['id']) or s.get('description') or '—'
+        row = f'<tr><td class="system-name"><a href="{escape(url)}">{escape(s["name"])}</a></td>'
+        row += f'<td class="description">{escape(description)}</td><td>{escape(groups[s["group"]]["label"])}</td>'
+        for label, event in [('first', first), ('last', last)]:
+            row += f'<td class="{label}-date">'
+            row += f'<a href="{escape(event[2])}" title="{escape(event[1])}">{event[0]}</a>' if event else 'Unknown'
+            row += '</td>'
+        row += f'<td class="reference-count">{len(events)}</td><td>Enable JavaScript for the timeline.</td></tr>'
         rows.append((first[0] if first else '9999', s['id'], row))
-    payload = json.dumps({'catalog': catalog, 'episodes': episodes, 'pages': pages, 'snapshot_date': date.today().isoformat()}, ensure_ascii=False).replace('</', '<\\/')
+    payload = json.dumps({'catalog': catalog, 'episodes': episodes, 'pages': pages, 'snapshot_date': today}, ensure_ascii=False).replace('</', '<\\/')
     template = (ROOT / 'scripts/systems_template.html').read_text()
     output = template.replace('<!--SYSTEM_ROWS-->', '\n'.join(r[2] for r in sorted(rows))).replace('<!--SYSTEM_DATA-->', payload)
     output = output.replace('<p id="coverage-note"></p>', '<p id="coverage-note">' + escape(pages['coverage_note']) + '</p>')

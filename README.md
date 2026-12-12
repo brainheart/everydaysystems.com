@@ -17,12 +17,13 @@ The illustrations come from the archive's September 2013 captures of
 preserved; layout and links use the current site. Its original publication date
 is unknown, so this undated homepage does not add a dated timeline reference.
 
-The table shows system, family, a first-mentioned date linking to its source,
+The table shows system, description, family, first and last mentions linked to their sources,
 total References (sortable), and a shared timeline. The thin family-colored line
 spans the first through latest dated reference, with gray outside that interval.
 Single-date activity uses a narrow marker; systems without dated sources have
-no colored interval. CSV uses the same five columns, retaining the date and
-source URL together in First Mentioned. Bump the stylesheet and script `?v=`
+no colored interval. Last mentioned uses the latest dated podcast or web source
+through today. Click once to sort newest first, or open `/systems/?sort=last`.
+CSV uses the same seven columns, retaining dates and source URLs together. Bump the stylesheet and script `?v=`
 in the template when changing either asset, then rebuild.
 
 Reference counts open the corresponding source list (Close or Escape returns
@@ -36,6 +37,15 @@ on every visit (an 8-second timeout retains the complete saved snapshot).
 New episodes, corrected tags, and new catalog systems therefore flow through
 without editing this site. The podcast host must continue to allow cross-origin
 JSON reads; its current `Access-Control-Allow-Origin: *` header does so.
+
+Edit `metadata/system-descriptions.json` by podcast system ID, then rebuild.
+Systems with one dedicated episode (the only episode tagging that system as
+its sole focus) use its blurb verbatim. For example, `{"episode": 96}` follows
+the Greenishness episode, including live corrections, even when later episodes
+mention it. To use custom wording instead, replace the entry with
+`{"description": "Your text", "sources": ["https://podcast.everydaysystems.com/episode/96/"]}`.
+Search and CSV include the displayed descriptions. The saved snapshot keeps
+the resolved text if the podcast is unavailable.
 
 The saved HTML remains readable without JavaScript or network access. Refresh
 its fallback snapshot after podcast updates when convenient:

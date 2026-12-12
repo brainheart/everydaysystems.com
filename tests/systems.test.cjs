@@ -75,3 +75,21 @@ test('curated references use real dates and resolve to the saved catalog', () =>
     assert.equal(new Date(page.date).toISOString().slice(0,10),page.date);
   }
 });
+
+test('last mention follows published references, with unknown dates always last', () => {
+  const extra = {date:'2026-04-01', title:'New page', url:'https://example.com/new', systems:['b']};
+  const rows = derive(catalog, [...episodes, {number:3,title:'Upcoming',release_date:'2027-01-01',systems:{focus:['a']}}],
+    {...pages, pages:[...pages.pages, extra]}, new Date(2026,3,1));
+  assert.deepEqual(rows.map(r=>r.last), ['2026-01-01','2026-04-01',null]);
+  assert.equal(rows[1].latest.url,extra.url);
+  assert.ok(csv(rows).includes('"2026-04-01 | https://example.com/new"'));
+  assert.deepEqual(selectRows(rows,readState('?sort=last',catalog.groups)).map(r=>r.id),['b','a','c']);
+  assert.deepEqual(selectRows(rows,readState('?sort=last&dir=asc',catalog.groups)).map(r=>r.id),['a','b','c']);
+});
+
+test('a selected episode supplies its exact blurb, with saved and editorial fallbacks', () => {
+  const copy = {...pages, blurb_episodes:{a:1}, descriptions:{a:'Saved',b:'Local'}};
+  const updated = episodes.map(e=>({...e,blurb:'Episode '+e.number}));
+  assert.deepEqual(derive(catalog,updated,copy).map(r=>r.description),['Episode 1','Local','']);
+  assert.equal(derive(catalog,episodes,copy)[0].description,'Saved');
+});
