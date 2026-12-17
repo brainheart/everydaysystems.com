@@ -47,11 +47,14 @@
       events.sort((a, b) => a.date.localeCompare(b.date) || a.url.localeCompare(b.url));
       const unique = events.filter((e, i) => !events.slice(0, i).some(p => p.url === e.url && p.date === e.date));
       const homepage = pages.homepages[system.id];
+      // A new system can arrive in the live feed before the next site build.
+      const url = safeURL(homepage) ? homepage :
+        unique.find(e => e.kind === 'focus')?.url || unique.find(e => e.kind === 'mention')?.url;
       const episode = byNumber.get(pages.blurb_episodes?.[system.id]);
       const blurb = episode?.systems?.focus?.includes(system.id) && episode.blurb;
       const description = blurb || pages.descriptions?.[system.id] || system.description || '';
       const latest = unique.findLast(e => day(e.date) <= today);
-      return {...system, description, family: family.label, color: color(family.color), events: unique, latest, last: latest?.date || null, first: unique[0]?.date || null, source: unique[0]?.title || null, activity: unique.length, url: safeURL(homepage) ? homepage : `${PODCAST}/?systems=${encodeURIComponent(system.id)}`};
+      return {...system, description, family: family.label, color: color(family.color), events: unique, latest, last: latest?.date || null, first: unique[0]?.date || null, source: unique[0]?.title || null, activity: unique.length, url};
     });
   }
 
@@ -160,7 +163,7 @@
       th.setAttribute('aria-sort', active ? state.dir === 'asc' ? 'ascending' : 'descending' : 'none');
       th.querySelector('.sort-indicator').textContent = active ? state.dir === 'asc' ? '▲' : '▼' : '↕';
     });
-    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name"><a href="${escape(r.url)}">${escape(r.name)}</a></td><td class="description">${escape(r.description || '—')}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
+    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${escape(r.description || '—')}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
     const linkedSources = document.getElementById(location.hash.slice(1));
     if (linkedSources?.classList.contains('references')) setSources(linkedSources, true, false);
     $('pagination').hidden = totalPages <= 1;

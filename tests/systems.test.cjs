@@ -22,6 +22,17 @@ test('live additions and corrected tags flow into derived rows', () => {
   assert.equal(rows.length, 4); assert.equal(rows[3].first, '2026-10-06'); assert.equal(rows[1].activity, 2);
   assert.equal(rows[3].color, '#123456');
 });
+test('live systems prefer a dedicated page, then a focus episode, then a mention', () => {
+  const later = {number:3, title:'About Beta', release_date:'2020-01-01', systems:{focus:['b']}};
+  const rows = derive(catalog,episodes,pages);
+  assert.equal(rows[0].url,'https://podcast.everydaysystems.com/episode/1/');
+  assert.equal(rows[1].url,'https://podcast.everydaysystems.com/episode/1/');
+  assert.equal(rows[2].url,undefined);
+  assert.equal(derive(catalog,[...episodes,later],pages)[1].url,'https://podcast.everydaysystems.com/episode/3/');
+  const dedicated = {...pages,homepages:{b:'https://example.com/beta/'}};
+  assert.equal(derive(catalog,[...episodes,later],dedicated)[1].url,dedicated.homepages.b);
+});
+
 test('inconsistent live metadata is rejected before replacing a saved pair', () => {
   assert.throws(() => validate(catalog, [{...episodes[0], systems:{focus:['new-id'], mentions:[]}}]));
   assert.throws(() => validate(catalog, [{...episodes[0], systems:{focus:['a'], mentions:['a']}}]));
@@ -69,6 +80,15 @@ test('curated references use real dates and resolve to the saved catalog', () =>
   const rows = derive(snapshot.catalog,snapshot.episodes,snapshot.pages);
   assert.equal(rows.length,snapshot.catalog.systems.length);
   const ids = new Set(rows.map(r=>r.id));
+  const dedicated = JSON.parse(fs.readFileSync(path.join(root,'metadata/system-pages.json'),'utf8')).homepages;
+  for (const row of rows) {
+    assert.ok(row.url?.startsWith('https://'),row.id);
+    if (new URL(row.url).hostname === 'podcast.everydaysystems.com') {
+      assert.ok(row.events.some(e=>e.kind==='focus' && e.url===row.url),row.id);
+    } else {
+      assert.equal(row.url,dedicated[row.id]);
+    }
+  }
   for (const page of snapshot.pages.pages) {
     assert.ok(page.evidence);
     assert.ok(page.systems.every(id=>ids.has(id)));

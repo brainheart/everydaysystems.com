@@ -55,10 +55,9 @@
     "episode": 7
   },
   "audiodidact": {
-    "description": "Listen to audiobooks while you do housework. Talk to yourself on walks and record it.",
+    "description": "No time to read? Hate mindless but necessary chores? Solve both problems at once by methodically listening to audiobooks while you do housework.",
     "sources": [
-      "https://podcast.everydaysystems.com/episode/26/",
-      "https://podcast.everydaysystems.com/episode/27/"
+      "https://podcast.everydaysystems.com/episode/26/"
     ]
   },
   "study-habit": {

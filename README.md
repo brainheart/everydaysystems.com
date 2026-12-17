@@ -62,8 +62,14 @@ Edit `scripts/systems_template.html`, `systems/app.js`, and `systems/style.css`;
 do not hand-edit the generated `systems/index.html`. Fonts (including their OFL
 license) and textures are copied from the podcast for a self-contained fallback.
 
-`metadata/system-pages.json` adds curated, dated web references and undated
-system homepages. Add an ISO publication date, title, URL, stable system IDs,
+System names link to the dedicated page or episode specified in the
+`homepages` section of `metadata/system-pages.json`. Otherwise they link to
+the episode supplying the description. The build checks that each system
+has a destination. For newly added systems awaiting a rebuild, the browser
+prefers a focus episode, then a mention, and leaves the name as plain text
+if neither exists.
+
+The `pages` section adds curated, dated web references. Add an ISO publication date, title, URL, stable system IDs,
 and an evidence note for each verified source, then rebuild. Do not infer a
 publication date from copyright years or the date someone began a habit.
 The initial six sources are verified local archive posts, not an exhaustive

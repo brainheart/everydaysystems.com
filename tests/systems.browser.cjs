@@ -166,8 +166,17 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.equal(await updated.locator('#empty-source-test .reference-count').textContent(),'0');
     assert.equal(await updated.locator('#empty-source-test .last-date').textContent(),'Unknown');
     assert.equal(await updated.locator('#empty-source-test .life-span').count(),0);
+    const all = await context.newPage();
+    await all.goto(base+'/systems/?size=100');
+    const links = async tab => tab.locator('#rows .system-name a').evaluateAll(nodes =>
+      Object.fromEntries(nodes.map(a=>[a.textContent,a.href])));
+    const destinations = await links(all);
+    assert.equal(Object.keys(destinations).length,50);
+    assert.equal(destinations.Audiodidact,'https://podcast.everydaysystems.com/episode/26/');
+    assert.equal(destinations.Lifelog,'https://podcast.everydaysystems.com/episode/55/');
     const nojs = await browser.newContext({javaScriptEnabled:false});
     const staticPage = await nojs.newPage(); await staticPage.goto(base+'/systems/');
+    assert.deepEqual(await links(staticPage),destinations);
     assert.deepEqual((await staticPage.locator('#rows .description').allTextContents()).sort(),
       Object.values(snapshot.pages.descriptions).sort());
     assert.equal(await staticPage.locator('#rows tr').count(),50);

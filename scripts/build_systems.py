@@ -27,6 +27,7 @@ def build(podcast_root):
             if key not in episode['systems']['focus'] or not episode.get('blurb'):
                 raise ValueError(f'Check episode blurb for {key}')
             pages['blurb_episodes'][key] = episode['number']
+            pages['homepages'].setdefault(key, f"https://podcast.everydaysystems.com/episode/{episode['number']}/")
             pages['descriptions'][key] = episode['blurb']
         else:
             pages['descriptions'][key] = entry['description']
@@ -48,7 +49,9 @@ def build(podcast_root):
         events = sorted({(event[2], event[0]): event for event in events}.values(), key=lambda event: (event[0], event[2]))
         first = events[0] if events else None
         last = next((event for event in reversed(events) if event[0] <= today), None)
-        url = pages['homepages'].get(s['id'], first[2] if first else f"https://podcast.everydaysystems.com/?systems={s['id']}")
+        url = pages['homepages'].get(s['id'])
+        if not url or not url.startswith('https://'):
+            raise ValueError(f"Choose a landing page or episode for {s['id']} in metadata/system-pages.json")
         description = pages['descriptions'].get(s['id']) or s.get('description') or '—'
         row = f'<tr><td class="system-name"><a href="{escape(url)}">{escape(s["name"])}</a></td>'
         row += f'<td class="description">{escape(description)}</td><td>{escape(groups[s["group"]]["label"])}</td>'
