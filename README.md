@@ -39,8 +39,10 @@ without editing this site. The podcast host must continue to allow cross-origin
 JSON reads; its current `Access-Control-Allow-Origin: *` header does so.
 
 Edit `metadata/system-descriptions.json` by podcast system ID, then rebuild.
-Systems with one dedicated episode (the only episode tagging that system as
-its sole focus) use its blurb verbatim. For example, `{"episode": 96}` follows
+Use the blurb from a single matching episode title even if other episodes
+also focus on that system. Where titles differ, use a unique solo-focus
+episode or a custom description. Explicit wording takes precedence.
+For example, `{"episode": 96}` follows
 the Greenishness episode, including live corrections, even when later episodes
 mention it. To use custom wording instead, replace the entry with
 `{"description": "Your text", "sources": ["https://podcast.everydaysystems.com/episode/96/"]}`.
