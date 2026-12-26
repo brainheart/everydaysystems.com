@@ -113,3 +113,27 @@ test('a selected episode supplies its exact blurb, with saved and editorial fall
   assert.deepEqual(derive(catalog,updated,copy).map(r=>r.description),['Episode 1','Local','']);
   assert.equal(derive(catalog,episodes,copy)[0].description,'Saved');
 });
+
+test('practice review stays separate from references; new systems remain unreviewed', () => {
+  const reviewed = {...pages, practice_review:{reviewed_month:'2026-12',systems:{a:true,b:false}}};
+  const rows = derive(catalog,episodes,reviewed);
+  assert.deepEqual(rows.map(r=>r.live),[true,false,null]);
+  const newer = [...episodes,{number:3,title:'New mention',release_date:'2026-12-25',systems:{focus:['b']}}];
+  assert.equal(derive(catalog,newer,reviewed)[1].live,false);
+  assert.deepEqual(selectRows(rows,readState('?live=no&families=body&q=beta',catalog.groups)).map(r=>r.id),['b']);
+  assert.deepEqual(selectRows(rows,readState('?live=yes',catalog.groups)).map(r=>r.id),['a']);
+  assert.deepEqual(selectRows(rows,readState('?live=unknown',catalog.groups)).map(r=>r.id),['c']);
+  assert.equal(readState('?live=invalid',catalog.groups).live,'');
+  assert.deepEqual(selectRows(rows,readState('?sort=live',catalog.groups)).map(r=>r.id),['a','b','c']);
+  assert.deepEqual(selectRows(rows,readState('?sort=live&dir=asc',catalog.groups)).map(r=>r.id),['b','a','c']);
+  assert.ok(csv(rows).includes('Live? (as of December 2026)'));
+  assert.ok(csv(rows).includes('"Unreviewed"'));
+  assert.ok(csv([],reviewed.practice_review.reviewed_month).includes('December 2026'));
+});
+
+test('December 2026 review marks exactly the four named systems as not live', () => {
+  const review = JSON.parse(fs.readFileSync(path.resolve(__dirname,'../metadata/system-practice.json'),'utf8'));
+  assert.equal(review.reviewed_month,'2026-12');
+  assert.deepEqual(Object.keys(review.systems).filter(id=>!review.systems[id]).sort(),
+    ['chain-self-command','monthly-resolution','no-solitary-snacking','personal-olympics']);
+});

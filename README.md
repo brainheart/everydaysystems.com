@@ -17,18 +17,31 @@ The illustrations come from the archive's September 2013 captures of
 preserved; layout and links use the current site. Its original publication date
 is unknown, so this undated homepage does not add a dated timeline reference.
 
-The table shows system, description, family, first and last mentions linked to their sources,
+The table shows system, description, family, Live?, first and last mentions linked to their sources,
 total References (sortable), and a shared timeline. The thin family-colored line
 spans the first through latest dated reference, with gray outside that interval.
 Single-date activity uses a narrow marker; systems without dated sources have
 no colored interval. Last mentioned uses the latest dated podcast or web source
 through today. Click once to sort newest first, or open `/systems/?sort=last`.
-CSV uses the same seven columns, retaining dates and source URLs together. Bump the stylesheet and script `?v=`
+CSV uses the same eight columns, retaining dates and source URLs together. Bump the stylesheet and script `?v=`
 in the template when changing either asset, then rebuild.
 
 Reference counts open the corresponding source list (Close or Escape returns
 focus to the count). The timeline heading shows its legend on hover, keyboard
 focus, or tap, keeping the table compact.
+
+`metadata/system-practice.json` records Reinhard's personal practice review:
+`reviewed_month` is the actual review month (`YYYY-MM`), and `systems` maps
+the podcast's stable system IDs to `true` (still practicing) or `false` (not
+practicing). For each December refresh, review those entries, add any new
+systems, update the month, and run `python3 scripts/build_systems.py`.
+Git retains previous reviews. Do not advance the review month automatically.
+Systems missing from the review show Unreviewed, including new systems from
+live podcast metadata. Recent mentions never change practice status.
+The Live? header shows the review month and offers a filter; its info button
+explains the annual review on hover, focus, or tap. Sorting, filter chips,
+`?live=yes|no|unknown`, and CSV preserve the status. CSV labels the review month
+even for an empty result.
 
 `/systems/` is one row per system, using the podcast's stable IDs, names,
 families, colors, and episode relationships. The browser refreshes both

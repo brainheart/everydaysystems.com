@@ -2,8 +2,11 @@
 (function () {
   'use strict';
   const PODCAST = 'https://podcast.everydaysystems.com';
-  const keys = ['name', 'family', 'first', 'last', 'activity'];
-  const defaults = {q: '', families: [], from: '', to: '', sort: 'first', dir: 'asc', page: 1, size: 25};
+  const keys = ['name', 'family', 'live', 'first', 'last', 'activity'];
+  const defaults = {q: '', families: [], live: '', from: '', to: '', sort: 'first', dir: 'asc', page: 1, size: 25};
+  const liveLabels = {yes: 'Yes', no: 'No', unknown: 'Unreviewed'};
+  const liveKey = value => value === true ? 'yes' : value === false ? 'no' : 'unknown';
+  const reviewMonth = value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value || '') ? new Date(value + '-01T00:00:00Z').toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'}) : '';
   const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const safeURL = value => { try { return ['https:', 'http:'].includes(new URL(value).protocol); } catch { return false; } };
   const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
@@ -25,7 +28,7 @@
   }
 
   function defaultDirection(key) {
-    return key === 'last' || key === 'activity' ? 'desc' : 'asc';
+    return key === 'last' || key === 'activity' || key === 'live' ? 'desc' : 'asc';
   }
 
   function localDay(now) {
@@ -54,13 +57,17 @@
       const blurb = episode?.systems?.focus?.includes(system.id) && episode.blurb;
       const description = blurb || pages.descriptions?.[system.id] || system.description || '';
       const latest = unique.findLast(e => day(e.date) <= today);
-      return {...system, description, family: family.label, color: color(family.color), events: unique, latest, last: latest?.date || null, first: unique[0]?.date || null, source: unique[0]?.title || null, activity: unique.length, url};
+      const reviewedMonth = pages.practice_review?.reviewed_month;
+      const status = pages.practice_review?.systems?.[system.id];
+      const live = reviewMonth(reviewedMonth) && typeof status === 'boolean' ? status : null;
+      return {...system, description, live, reviewedMonth, family: family.label, color: color(family.color), events: unique, latest, last: latest?.date || null, first: unique[0]?.date || null, source: unique[0]?.title || null, activity: unique.length, url};
     });
   }
 
   function readState(search, groups) {
     const p = new URLSearchParams(search), state = {...defaults};
     state.q = (p.get('q') || '').slice(0, 200);
+    state.live = ['yes', 'no', 'unknown'].includes(p.get('live')) ? p.get('live') : '';
     state.families = [...new Set((p.get('families') || '').split(','))].filter(id => groups.some(g => g.id === id));
     for (const key of ['from', 'to']) state[key] = validDate(p.get(key)) ? p.get(key) : '';
     // Old links that sorted the separate source-title column now sort its date.
@@ -73,10 +80,10 @@
 
   function selectRows(rows, state) {
     const q = state.q.toLocaleLowerCase();
-    return rows.filter(r => (!state.families.length || state.families.includes(r.group)) && (!state.from || r.first && r.first >= state.from) && (!state.to || r.first && r.first <= state.to) && (!q || [r.name, r.description, r.family, ...r.events.map(e => e.title)].join(' ').toLocaleLowerCase().includes(q))).sort((a, b) => {
+    return rows.filter(r => (!state.live || liveKey(r.live) === state.live) && (!state.families.length || state.families.includes(r.group)) && (!state.from || r.first && r.first >= state.from) && (!state.to || r.first && r.first <= state.to) && (!q || [r.name, r.description, r.family, ...r.events.map(e => e.title)].join(' ').toLocaleLowerCase().includes(q))).sort((a, b) => {
       const av = a[state.sort], bv = b[state.sort];
       if (av == null || bv == null) return av == null && bv == null ? a.id.localeCompare(b.id) : av == null ? 1 : -1;
-      const cmp = typeof av === 'number' ? av - bv : av.localeCompare(bv);
+      const cmp = typeof av === 'number' || typeof av === 'boolean' ? Number(av) - Number(bv) : av.localeCompare(bv);
       return cmp * (state.dir === 'asc' ? 1 : -1) || a.id.localeCompare(b.id);
     });
   }
@@ -88,10 +95,11 @@
     return {start: day(start), end: +today, year: Number(start.slice(0, 4))};
   }
 
-  function csv(rows) {
+  function csv(rows, reviewedMonth = rows[0]?.reviewedMonth) {
     const cell = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
     const dated = event => event ? `${event.date} | ${event.url}` : '';
-    return [['System', 'Description', 'System Family', 'First Mentioned', 'Last Mentioned', 'References', 'Podcast & Page Timeline'], ...rows.map(r => [r.name, r.description, r.family, dated(r.events[0]), dated(r.latest), r.activity, r.events.map(e => `${e.date} | ${e.kind} | ${e.title} | ${e.url}`).join('\n')])].map(row => row.map(cell).join(',')).join('\r\n');
+    const liveHeader = 'Live?' + (reviewMonth(reviewedMonth) ? ` (as of ${reviewMonth(reviewedMonth)})` : '');
+    return [['System', 'Description', 'System Family', liveHeader, 'First Mentioned', 'Last Mentioned', 'References', 'Podcast & Page Timeline'], ...rows.map(r => [r.name, r.description, r.family, liveLabels[liveKey(r.live)], dated(r.events[0]), dated(r.latest), r.activity, r.events.map(e => `${e.date} | ${e.kind} | ${e.title} | ${e.url}`).join('\n')])].map(row => row.map(cell).join(',')).join('\r\n');
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = {derive, selectRows, readState, bounds, csv, validate}; return; }
 
@@ -137,7 +145,7 @@
 
   function syncURL() {
     const p = new URLSearchParams();
-    for (const key of ['q', 'from', 'to', 'sort', 'dir', 'size', 'page']) if (state[key] !== defaults[key] || (key === 'dir' && state.dir !== defaultDirection(state.sort))) p.set(key, state[key]);
+    for (const key of ['q', 'live', 'from', 'to', 'sort', 'dir', 'size', 'page']) if (state[key] !== defaults[key] || (key === 'dir' && state.dir !== defaultDirection(state.sort))) p.set(key, state[key]);
     if (state.families.length) p.set('families', state.families.join(','));
     history.replaceState(null, '', location.pathname + (p.size ? '?' + p : '') + location.hash);
   }
@@ -150,8 +158,9 @@
     const totalPages = Math.max(1, Math.ceil(filtered.length / state.size));
     state.page = Math.min(state.page, totalPages);
     $('search').value = state.q; $('from').value = state.from; $('to').value = state.to; $('page-size').value = state.size;
+    $('live').value = state.live;
     $('families').innerHTML = '<span class="filter-label">Families</span>' + data.catalog.groups.map(g => `<button class="family" data-family="${escape(g.id)}" style="--tag-color:${color(g.color)}" aria-pressed="${state.families.includes(g.id)}">${escape(g.label)} <span>${rows.filter(r => r.group === g.id).length}</span></button>`).join('');
-    const chips = [['q', state.q && `Search: ${state.q}`], ['from', state.from && `From: ${state.from}`], ['to', state.to && `To: ${state.to}`], ...state.families.map(id => [id, data.catalog.groups.find(g => g.id === id).label])].filter(([, label]) => label);
+    const chips = [['q', state.q && `Search: ${state.q}`], ['live', state.live && `Live: ${liveLabels[state.live]}`], ['from', state.from && `From: ${state.from}`], ['to', state.to && `To: ${state.to}`], ...state.families.map(id => [id, data.catalog.groups.find(g => g.id === id).label])].filter(([, label]) => label);
     $('chips').innerHTML = chips.map(([key, label]) => `<button data-remove="${escape(key)}" aria-label="Remove filter ${escape(label)}">${escape(label)} ×</button>`).join('');
     $('clear').disabled = chips.length === 0;
     $('results').textContent = `${filtered.length} of ${rows.length} systems` + (filtered.length ? ` · ${1 + (state.page - 1) * state.size}–${Math.min(state.page * state.size, filtered.length)}` : ' · No matches');
@@ -163,7 +172,7 @@
       th.setAttribute('aria-sort', active ? state.dir === 'asc' ? 'ascending' : 'descending' : 'none');
       th.querySelector('.sort-indicator').textContent = active ? state.dir === 'asc' ? '▲' : '▼' : '↕';
     });
-    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${escape(r.description || '—')}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
+    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${escape(r.description || '—')}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td><td class="live-status"><span class="live-badge ${liveKey(r.live)}">${liveLabels[liveKey(r.live)]}</span></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
     const linkedSources = document.getElementById(location.hash.slice(1));
     if (linkedSources?.classList.contains('references')) setSources(linkedSources, true, false);
     $('pagination').hidden = totalPages <= 1;
@@ -189,12 +198,13 @@
     if (close) setSources(close.closest('.references'), false);
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const panel = e.target.closest('.references'); if (panel) setSources(panel, false); } });
-  $('controls').hidden = false; $('actions').hidden = false;
+  $('controls').hidden = false; $('actions').hidden = false; $('live').hidden = false;
+  $('live').addEventListener('change', e => { state.live = e.target.value; change(); });
   $('coverage-note').textContent = data.pages.coverage_note;
   $('search').addEventListener('input', e => { state.q = e.target.value.slice(0, 200); change(); });
   for (const key of ['from', 'to']) $(key).addEventListener('change', e => { state[key] = validDate(e.target.value) ? e.target.value : ''; change(); });
   $('page-size').addEventListener('change', e => { state.size = Number(e.target.value); change(); });
-  $('clear').addEventListener('click', () => { state = {...state, q: '', families: [], from: '', to: ''}; change(); });
+  $('clear').addEventListener('click', () => { state = {...state, q: '', families: [], live: '', from: '', to: ''}; change(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.family) {
@@ -202,12 +212,12 @@
       state.families = state.families.includes(id) ? state.families.filter(x => x !== id) : [...state.families, id]; change();
       document.querySelector(`#families [data-family="${CSS.escape(id)}"]`)?.focus();
     }
-    if (b.dataset.remove) { const key = b.dataset.remove; if (['q', 'from', 'to'].includes(key)) state[key] = ''; else state.families = state.families.filter(x => x !== key); change(); $('clear').focus(); }
+    if (b.dataset.remove) { const key = b.dataset.remove; if (['q', 'live', 'from', 'to'].includes(key)) state[key] = ''; else state.families = state.families.filter(x => x !== key); change(); $('clear').focus(); }
     if (b.dataset.sort) { const key = b.dataset.sort; state.dir = state.sort === key ? state.dir === 'asc' ? 'desc' : 'asc' : defaultDirection(key); state.sort = key; change(); }
     if (b.dataset.page) { const last = Math.max(1, Math.ceil(filtered.length / state.size)); state.page = ({first: 1, prev: state.page - 1, next: state.page + 1, last})[b.dataset.page]; render(); }
   });
   $('download').addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob(['\uFEFF' + csv(filtered)], {type: 'text/csv;charset=utf-8'}));
+    const url = URL.createObjectURL(new Blob(['\uFEFF' + csv(filtered, data.pages.practice_review?.reviewed_month)], {type: 'text/csv;charset=utf-8'}));
     const a = document.createElement('a'); a.href = url; a.download = 'everyday-systems.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   let activeMark = null, hideTimer = null;
@@ -223,7 +233,7 @@
     activeMark = mark;
     const tip = $('tooltip'), events = clusters.get(mark.dataset.cluster);
     tip.setAttribute('role', events ? 'dialog' : 'tooltip');
-    tip.setAttribute('aria-label', events ? 'Nearby references' : mark.hasAttribute('data-legend') ? 'Timeline legend' : 'Source information');
+    tip.setAttribute('aria-label', events ? 'Nearby references' : mark.hasAttribute('data-legend') ? 'Timeline legend' : mark.hasAttribute('data-help') ? 'Live status' : 'Source information');
     if (events) {
       tip.innerHTML = `<strong>${events.length} nearby references</strong><ul>${events.map(item => `<li><a href="${escape(item.url)}">${escape(item.title)}</a><small>${item.date} · ${kindLabels[item.kind]}</small></li>`).join('')}</ul>`;
       mark.setAttribute('aria-expanded', 'true');
@@ -232,14 +242,14 @@
       tip.querySelector('[data-scale-label]').textContent = `${scale.year}–today`;
       mark.setAttribute('aria-describedby', 'tooltip');
       mark.setAttribute('aria-expanded', 'true');
-    } else { tip.textContent = mark.dataset.tooltip; mark.setAttribute('aria-describedby', 'tooltip'); }
+    } else { tip.textContent = mark.dataset.tooltip; mark.setAttribute('aria-describedby', 'tooltip'); if (mark.hasAttribute('data-help')) mark.setAttribute('aria-expanded', 'true'); }
     tip.hidden = false;
     const rect = mark.getBoundingClientRect();
     tip.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - tip.offsetWidth - 8))}px`;
     tip.style.top = `${Math.max(8, Math.min(rect.bottom + 5, innerHeight - tip.offsetHeight - 8))}px`;
   }
   document.addEventListener('pointerover', showTooltip); document.addEventListener('focusin', showTooltip);
-  document.addEventListener('click', e => { if (e.target.closest('[data-cluster]')) { showTooltip(e); $('tooltip').querySelector('a')?.focus(); } else if (e.target.closest('[data-legend]')) showTooltip(e); else if (!e.target.closest('#tooltip')) hideTooltip(); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-cluster]')) { showTooltip(e); $('tooltip').querySelector('a')?.focus(); } else if (e.target.closest('[data-legend], [data-help]')) showTooltip(e); else if (!e.target.closest('#tooltip')) hideTooltip(); });
   for (const type of ['pointerout', 'focusout']) document.addEventListener(type, e => {
     if (e.target.closest('[data-tooltip], [data-cluster], [data-legend], #tooltip') && !e.relatedTarget?.closest?.('#tooltip')) hideTimer = setTimeout(hideTooltip, 180);
   });

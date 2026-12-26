@@ -17,6 +17,10 @@ def build(podcast_root):
     catalog = json.loads((podcast_root / 'metadata/systems.json').read_text())
     episodes = json.loads((podcast_root / 'metadata/episodes.json').read_text())
     pages = json.loads((ROOT / 'metadata/system-pages.json').read_text())
+    pages['practice_review'] = json.loads((ROOT / 'metadata/system-practice.json').read_text())
+    review = pages['practice_review']
+    reviewed = date.fromisoformat(review['reviewed_month'] + '-01')
+    review_label = reviewed.strftime('%B %Y')
     copy = json.loads((ROOT / 'metadata/system-descriptions.json').read_text())
     by_number = {e['number']: e for e in episodes}
     pages['descriptions'] = {}
@@ -35,6 +39,8 @@ def build(podcast_root):
     ids = {s['id'] for s in catalog['systems']}
     groups = {g['id']: g for g in catalog['groups']}
     assert len(ids) == len(catalog['systems']), 'Duplicate system IDs'
+    assert set(review['systems']) <= ids, 'Unknown practice-review system ID'
+    assert all(type(value) is bool for value in review['systems'].values()), 'Practice status must be true or false'
     for p in pages['pages']:
         date.fromisoformat(p['date'])
         assert set(p['systems']) <= ids, 'Unknown page system ID'
@@ -55,6 +61,10 @@ def build(podcast_root):
         description = pages['descriptions'].get(s['id']) or s.get('description') or '—'
         row = f'<tr><td class="system-name"><a href="{escape(url)}">{escape(s["name"])}</a></td>'
         row += f'<td class="description">{escape(description)}</td><td>{escape(groups[s["group"]]["label"])}</td>'
+        live = review['systems'].get(s['id'])
+        live_label = 'Yes' if live is True else 'No' if live is False else 'Unreviewed'
+        live_class = 'yes' if live is True else 'no' if live is False else 'unknown'
+        row += f'<td class="live-status"><span class="live-badge {live_class}">{live_label}</span></td>'
         for label, event in [('first', first), ('last', last)]:
             row += f'<td class="{label}-date">'
             row += f'<a href="{escape(event[2])}" title="{escape(event[1])}">{event[0]}</a>' if event else 'Unknown'
@@ -64,6 +74,7 @@ def build(podcast_root):
     payload = json.dumps({'catalog': catalog, 'episodes': episodes, 'pages': pages, 'snapshot_date': today}, ensure_ascii=False).replace('</', '<\\/')
     template = (ROOT / 'scripts/systems_template.html').read_text()
     output = template.replace('<!--SYSTEM_ROWS-->', '\n'.join(r[2] for r in sorted(rows))).replace('<!--SYSTEM_DATA-->', payload)
+    output = output.replace('<!--REVIEW_MONTH-->', escape(review_label))
     output = output.replace('<p id="coverage-note"></p>', '<p id="coverage-note">' + escape(pages['coverage_note']) + '</p>')
     (ROOT / 'systems/index.html').write_text(output)
     print(f'Built systems/index.html: {len(rows)} systems, {len(episodes)} episodes, {len(pages["pages"])} web sources')
