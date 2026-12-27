@@ -23,6 +23,13 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.equal(await page.locator('input[type=date]').count(),0);
     assert.deepEqual(await page.locator('.toolbar #live option').allTextContents(),['All','Yes','No']);
     assert.equal(await page.locator('.toolbar #topic').count(),1);
+    for (const [label,count] of [['Habit management',9],['Technology',8],['Learning',3],['Reflection',6]]) {
+      const topic = label.toLowerCase();
+      assert.equal(await page.locator(`#topic option[value="${topic}"]`).textContent(),`${label} (${count})`);
+      await page.locator('#topic').selectOption(topic);
+      assert.equal(await page.locator('#rows tr').count(),count);
+    }
+    await page.locator('#clear').click();
     assert.deepEqual(await page.locator('#no-s-diet .topics button').allTextContents(),['Diet']);
     assert.equal(await page.locator('#topic option[value="moderation"]').count(),0);
     await page.locator('#glass-ceiling [data-topic="alcohol"]').click();

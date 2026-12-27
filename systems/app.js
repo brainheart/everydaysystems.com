@@ -69,7 +69,7 @@
     const p = new URLSearchParams(search), state = {...defaults};
     state.q = (p.get('q') || '').slice(0, 200);
     const topic = (p.get('topic') || '').toLowerCase();
-    state.topic = topics.some(t => t.label.toLowerCase() === topic) ? topic : '';
+    state.topic = topics.find(t => t.label.toLowerCase() === topic || t.aliases?.includes(topic))?.label.toLowerCase() || '';
     state.live = ['yes', 'no'].includes(p.get('live')) ? p.get('live') : '';
     state.families = [...new Set((p.get('families') || '').split(','))].filter(id => groups.some(g => g.id === id));
     // Old links that sorted the separate source-title column now sort its date.
@@ -80,18 +80,20 @@
     return state;
   }
 
+  const topicTerms = t => [t.label, ...(t.aliases || []), ...t.keywords];
+
   function selectRows(rows, state) {
     const q = state.q.trim().toLocaleLowerCase();
     // A topic in an episode title doesn't apply to every system mentioned there.
     const directQuery = q && rows.some(r => r.name.toLocaleLowerCase() === q ||
-      r.topics.some(t => [t.label, ...t.keywords].some(word => word.toLocaleLowerCase() === q)));
+      r.topics.some(t => topicTerms(t).some(word => word.toLocaleLowerCase() === q)));
     return rows.filter(r => {
       if (state.topic && !r.topics.some(t => t.label.toLowerCase() === state.topic)) return false;
       if (state.live && liveKey(r.live) !== state.live) return false;
       if (state.families.length && !state.families.includes(r.group)) return false;
       if (!q) return true;
       const terms = [r.name, r.description, r.family, ...(r.keywords || []),
-        ...r.topics.flatMap(t => [t.label, ...t.keywords])];
+        ...r.topics.flatMap(topicTerms)];
       if (!directQuery) terms.push(...r.events.map(e => e.title));
       return terms.some(term => term.toLocaleLowerCase().includes(q));
     }).sort((a, b) => {
@@ -125,7 +127,7 @@
     const select = $('topic');
     select.options.length = 1;
     for (const t of data.catalog.topics) {
-      if (t.systems.length) select.add(new Option(t.label, t.label.toLowerCase()));
+      if (t.systems.length) select.add(new Option(`${t.label} (${t.systems.length})`, t.label.toLowerCase()));
     }
     select.value = state.topic;
     state.topic = select.value;
