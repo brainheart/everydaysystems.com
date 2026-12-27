@@ -23,7 +23,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.equal(await page.locator('input[type=date]').count(),0);
     assert.deepEqual(await page.locator('.toolbar #live option').allTextContents(),['All','Yes','No']);
     assert.equal(await page.locator('.toolbar #topic').count(),1);
-    for (const [label,count] of [['Habit management',9],['Technology',8],['Learning',3],['Reflection',6]]) {
+    for (const [label,count] of [['Habit management',9],['Technology',8],['Learning',3],['Reflection',6],['Lust',1],['Motivation',12]]) {
       const topic = label.toLowerCase();
       assert.equal(await page.locator(`#topic option[value="${topic}"]`).textContent(),`${label} (${count})`);
       await page.locator('#topic').selectOption(topic);
@@ -255,6 +255,8 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.equal(Object.keys(destinations).length,51);
     assert.equal(destinations.Audiodidact,'https://podcast.everydaysystems.com/episode/26/');
     assert.equal(destinations.Lifelog,'https://podcast.everydaysystems.com/episode/55/');
+    assert.equal(destinations['G-Ray Vision'],'https://podcast.everydaysystems.com/episode/94/');
+    assert.equal(destinations['Glass Ceiling'],'https://podcast.everydaysystems.com/episode/87/');
     const nojs = await browser.newContext({javaScriptEnabled:false});
     const staticPage = await nojs.newPage(); await staticPage.goto(base+'/systems/');
     assert.deepEqual(await links(staticPage),destinations);
