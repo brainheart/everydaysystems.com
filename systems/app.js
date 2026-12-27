@@ -178,6 +178,11 @@
     return `<a href="${escape(event.url)}" title="${escape(event.title)} · ${kindLabels[event.kind]}">${event.date}</a>`;
   }
 
+  function descriptionHtml(row) {
+    const text = escape(row.description || '—');
+    return data.pages.italic_descriptions?.includes(row.id) ? `<em>${text}</em>` : text;
+  }
+
   function topicButtons(row) {
     return row.topics.map(({label}) => {
       const value = label.toLowerCase();
@@ -217,7 +222,7 @@
       th.setAttribute('aria-sort', active ? state.dir === 'asc' ? 'ascending' : 'descending' : 'none');
       th.querySelector('.sort-indicator').textContent = active ? state.dir === 'asc' ? '▲' : '▼' : '↕';
     });
-    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${escape(r.description || '—')}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td>
+    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${descriptionHtml(r)}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td>
       <td class="topics">${topicButtons(r)}</td>
       <td class="live-status"><span class="live-badge ${liveKey(r.live)}">${liveLabels[liveKey(r.live)]}</span></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
     const linkedSources = document.getElementById(location.hash.slice(1));

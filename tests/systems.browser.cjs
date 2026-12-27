@@ -83,6 +83,8 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.match(dietDescription,/No snacks, no sweets, no seconds/i);
     await page.locator('#search').fill('butter churning');
     assert.deepEqual(await page.locator('.system-name').allTextContents(),['Shovelglove']);
+    await page.locator('#search').fill('study=cramming');
+    assert.equal(await page.locator('#study-habit .description em').textContent(),"How to go from 'study=cramming' to making learning a lifelong habit.");
     await page.locator('#clear').click();
     await page.locator('#search').fill('greenishness');
     assert.equal(await page.locator('#greenishness .description').textContent(),'Brokenhearted about breaking your streak? Let Greenishness Be Thy Motivation.');

@@ -61,10 +61,8 @@
     ]
   },
   "study-habit": {
-    "description": "Make study a lifelong habit. Reclaim those scraps of time with a few flash cards.",
-    "sources": [
-      "https://podcast.everydaysystems.com/episode/60/"
-    ]
+    "episode": 59,
+    "italic": true
   },
   "g-ray-vision": {
     "episode": 94

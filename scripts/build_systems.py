@@ -24,6 +24,7 @@ def build(podcast_root):
     copy = json.loads((ROOT / 'metadata/system-descriptions.json').read_text())
     by_number = {e['number']: e for e in episodes}
     pages['descriptions'] = {}
+    pages['italic_descriptions'] = [key for key, entry in copy.items() if entry.get('italic')]
     pages['blurb_episodes'] = {}
     for key, entry in copy.items():
         if 'episode' in entry:
@@ -58,9 +59,11 @@ def build(podcast_root):
         url = pages['homepages'].get(s['id'])
         if not url or not url.startswith('https://'):
             raise ValueError(f"Choose a landing page or episode for {s['id']} in metadata/system-pages.json")
-        description = pages['descriptions'].get(s['id']) or s.get('description') or '—'
+        description = escape(pages['descriptions'].get(s['id']) or s.get('description') or '—')
+        if s['id'] in pages['italic_descriptions']:
+            description = f'<em>{description}</em>'
         row = f'<tr><td class="system-name"><a href="{escape(url)}">{escape(s["name"])}</a></td>'
-        row += f'<td class="description">{escape(description)}</td><td>{escape(groups[s["group"]]["label"])}</td>'
+        row += f'<td class="description">{description}</td><td>{escape(groups[s["group"]]["label"])}</td>'
         topics = [t['label'] for t in catalog.get('topics', []) if s['id'] in t['systems']]
         row += f'<td class="topics">{escape(", ".join(topics) or "—")}</td>'
         live = review['systems'].get(s['id'])
