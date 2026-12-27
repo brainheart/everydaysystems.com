@@ -61,6 +61,8 @@ def build(podcast_root):
         description = pages['descriptions'].get(s['id']) or s.get('description') or '—'
         row = f'<tr><td class="system-name"><a href="{escape(url)}">{escape(s["name"])}</a></td>'
         row += f'<td class="description">{escape(description)}</td><td>{escape(groups[s["group"]]["label"])}</td>'
+        topics = [t['label'] for t in catalog.get('topics', []) if s['id'] in t['systems']]
+        row += f'<td class="topics">{escape(", ".join(topics) or "—")}</td>'
         live = review['systems'].get(s['id'])
         live_label = 'Yes' if live is True else 'No' if live is False else 'Unreviewed'
         live_class = 'yes' if live is True else 'no' if live is False else 'unknown'

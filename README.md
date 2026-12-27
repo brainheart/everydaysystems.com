@@ -17,13 +17,13 @@ The illustrations come from the archive's September 2013 captures of
 preserved; layout and links use the current site. Its original publication date
 is unknown, so this undated homepage does not add a dated timeline reference.
 
-The table shows system, description, family, Live?, first and last mentions linked to their sources,
+The table shows system, description, family, topics, Live?, first and last mentions linked to their sources,
 total References (sortable), and a shared timeline. The thin family-colored line
 spans the first through latest dated reference, with gray outside that interval.
 Single-date activity uses a narrow marker; systems without dated sources have
 no colored interval. Last mentioned uses the latest dated podcast or web source
 through today. Click once to sort newest first, or open `/systems/?sort=last`.
-CSV uses the same eight columns, retaining dates and source URLs together. Bump the stylesheet and script `?v=`
+CSV uses the same nine columns, retaining dates and source URLs together. Bump the stylesheet and script `?v=`
 in the template when changing either asset, then rebuild.
 
 Reference counts open the corresponding source list (Close or Escape returns
@@ -38,9 +38,10 @@ systems, update the month, and run `python3 scripts/build_systems.py`.
 Git retains previous reviews. Do not advance the review month automatically.
 Systems missing from the review show Unreviewed, including new systems from
 live podcast metadata. Recent mentions never change practice status.
-The Live? header shows the review month and offers a filter; its info button
-explains the annual review on hover, focus, or tap. Sorting, filter chips,
-`?live=yes|no|unknown`, and CSV preserve the status. CSV labels the review month
+The Live? header shows the review month and its info button explains the
+annual review on hover, focus, or tap. The toolbar filters by topic and
+Live status (`?live=yes` or `?live=no`). All includes new systems that have
+yet to be reviewed. CSV labels the review month
 even for an empty result.
 
 `/systems/` is one row per system, using the podcast's stable IDs, names,
@@ -50,6 +51,12 @@ on every visit (an 8-second timeout retains the complete saved snapshot).
 New episodes, corrected tags, and new catalog systems therefore flow through
 without editing this site. The podcast host must continue to allow cross-origin
 JSON reads; its current `Access-Control-Allow-Origin: *` header does so.
+
+Click any topic in the Topics column to filter the table. Click it again
+to clear that filter. The All topics menu and text search use the podcast's `metadata/systems.json`
+topic assignments and keywords. Link to a filtered view with
+`/systems/?topic=tidiness`. A topic can include different systems and episodes,
+so mentioning a system in an episode does not automatically tag the system.
 
 Edit `metadata/system-descriptions.json` by podcast system ID, then rebuild.
 Use the blurb from a single matching episode title even if other episodes

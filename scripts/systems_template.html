@@ -7,8 +7,8 @@
   <meta name="description" content="Explore Everyday Systems by family, first and last mentions, and a shared timeline of podcasts and web pages.">
   <link rel="canonical" href="https://everydaysystems.com/systems/">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=10">
-  <script defer src="app.js?v=9"></script>
+  <link rel="stylesheet" href="style.css?v=12">
+  <script defer src="app.js?v=11"></script>
 </head>
 <body><main id="main">
   <header class="page-head"><h1><a href="/">Everyday Systems</a> <span>/ Systems</span></h1>
@@ -17,8 +17,9 @@
   <p class="intro">One row per system. Explore the families, follow their beginnings, and see the conversation over time.</p>
   <section class="filters" aria-label="Filter systems" hidden id="controls">
     <div class="toolbar">
-      <label class="search-field"><span class="sr-only">Search systems, descriptions, families and source titles</span><input id="search" type="search" placeholder="Search systems and descriptions…"></label>
-      <label class="date-filter">First mentioned <input type="date" id="from" aria-label="First mentioned on or after"> – <input type="date" id="to" aria-label="First mentioned on or before"></label>
+      <label class="search-field"><span class="sr-only">Search systems, topics, descriptions, families and source titles</span><input id="search" type="search" placeholder="Search systems, topics and descriptions…"></label>
+      <select id="topic" aria-label="Filter systems by topic"><option value="">All topics</option></select>
+      <label class="live-filter">Live? <select id="live"><option value="">All</option><option value="yes">Yes</option><option value="no">No</option></select></label>
       <button id="clear" type="button">Clear filters</button>
     </div>
     <div id="families" class="families" aria-label="System families"></div>
@@ -30,10 +31,10 @@
       <th scope="col" data-key="name"><button type="button" data-sort="name">System <span class="sort-indicator"></span></button></th>
       <th scope="col" class="description-heading">Description</th>
       <th scope="col" data-key="family"><button type="button" data-sort="family">System family <span class="sort-indicator"></span></button></th>
+      <th scope="col" data-key="topic"><button type="button" data-sort="topic">Topics <span class="sort-indicator"></span></button></th>
       <th scope="col" data-key="live">
         <div class="live-heading"><button type="button" data-sort="live">Live? <span class="sort-indicator"></span></button><button type="button" id="live-help" data-help data-tooltip="Is Reinhard still practicing this system? Yes and No reflect his review as of <!--REVIEW_MONTH-->, with a refresh planned each December. This is personal practice status, independent of how recently a system was mentioned. New systems remain Unreviewed until checked." aria-label="About Live status" aria-expanded="false" aria-controls="tooltip">ⓘ</button></div>
         <span class="review-month"><!--REVIEW_MONTH--></span>
-        <select id="live" aria-label="Filter by Live status" hidden><option value="">All</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unreviewed</option></select>
       </th>
       <th scope="col" data-key="first"><button type="button" data-sort="first" title="Earliest dated source indexed here; click to sort">First mentioned <span class="sort-indicator"></span></button></th>
       <th scope="col" data-key="last"><button type="button" data-sort="last" title="Latest dated podcast or web reference through today. Click to see the most recent first.">Last mentioned <span class="sort-indicator"></span></button></th>

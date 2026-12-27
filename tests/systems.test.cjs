@@ -41,15 +41,18 @@ test('missing dates sort last in both directions with deterministic ties', () =>
   const rows = derive(catalog, episodes, pages);
   for (const dir of ['asc','desc']) assert.equal(selectRows(rows, {...readState('', catalog.groups), dir}).at(-1).id, 'c');
 });
-test('literal search, family, and date filters compose', () => {
-  const rows = derive(catalog, episodes, pages), state = readState('?q=early&families=body&to=2003-01-01', catalog.groups);
+test('literal search, family, and topic filters compose', () => {
+  const topics = [{label:'Habits', keywords:[], systems:['a','b']}, {label:'Tracking', keywords:[], systems:['b']}];
+  const rows = derive({...catalog,topics}, episodes, pages), state = readState('?q=early&families=body&topic=habits', catalog.groups, topics);
   assert.deepEqual(selectRows(rows, state).map(r=>r.id), ['a']);
   assert.equal(selectRows(rows, {...state,q:'['}).length, 0);
-  assert.equal(selectRows(rows, {...state,from:'2004-01-01'}).length, 0);
+  assert.equal(selectRows(rows, {...state,topic:'tracking'}).length, 0);
+  assert.ok(csv(rows).includes('"Habits, Tracking"'));
 });
 test('URL state discards invalid keys, dates, families and sizes', () => {
   const state = readState('?sort=__proto__&dir=no&from=2002-02-31&families=body,unknown,body&size=-1&page=-10', catalog.groups);
-  assert.equal(state.sort,'first'); assert.equal(state.dir,'asc'); assert.equal(state.from,'');
+  assert.equal(state.sort,'first'); assert.equal(state.dir,'asc');
+  assert.deepEqual(readState('?from=2003-02-01&to=2004-01-01',catalog.groups),readState('',catalog.groups));
   assert.deepEqual(state.families,['body']); assert.equal(state.size,25); assert.equal(state.page,1);
 });
 test('timeline uses earliest indexed year through today, never future publication dates', () => {
@@ -122,7 +125,7 @@ test('practice review stays separate from references; new systems remain unrevie
   assert.equal(derive(catalog,newer,reviewed)[1].live,false);
   assert.deepEqual(selectRows(rows,readState('?live=no&families=body&q=beta',catalog.groups)).map(r=>r.id),['b']);
   assert.deepEqual(selectRows(rows,readState('?live=yes',catalog.groups)).map(r=>r.id),['a']);
-  assert.deepEqual(selectRows(rows,readState('?live=unknown',catalog.groups)).map(r=>r.id),['c']);
+  assert.equal(readState('?live=unknown',catalog.groups).live,'');
   assert.equal(readState('?live=invalid',catalog.groups).live,'');
   assert.deepEqual(selectRows(rows,readState('?sort=live',catalog.groups)).map(r=>r.id),['a','b','c']);
   assert.deepEqual(selectRows(rows,readState('?sort=live&dir=asc',catalog.groups)).map(r=>r.id),['b','a','c']);
