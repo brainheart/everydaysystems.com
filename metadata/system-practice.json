@@ -50,7 +50,7 @@
     "chain-self-command": false,
     "personal-olympics": false,
     "monthly-resolution": false,
-    "scribal-filter": true,
+    "scribal-filter": false,
     "spaghetti-western-allocation": true
   }
 }

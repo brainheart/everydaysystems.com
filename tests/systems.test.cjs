@@ -134,9 +134,9 @@ test('practice review stays separate from references; new systems remain unrevie
   assert.ok(csv([],reviewed.practice_review.reviewed_month).includes('December 2026'));
 });
 
-test('December 2026 review marks exactly the four named systems as not live', () => {
+test('December 2026 review marks the specified systems as not live', () => {
   const review = JSON.parse(fs.readFileSync(path.resolve(__dirname,'../metadata/system-practice.json'),'utf8'));
   assert.equal(review.reviewed_month,'2026-12');
   assert.deepEqual(Object.keys(review.systems).filter(id=>!review.systems[id]).sort(),
-    ['chain-self-command','monthly-resolution','no-solitary-snacking','personal-olympics']);
+    ['chain-self-command','monthly-resolution','no-solitary-snacking','personal-olympics','scribal-filter']);
 });
