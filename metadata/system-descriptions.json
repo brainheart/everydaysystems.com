@@ -63,6 +63,18 @@
   "study-habit": {
     "episode": 59
   },
+  "combined-arms-reading": {
+    "description": "Attack a book with overwhelming force. Listen to it, reread it with a pen in hand, then make and review Anki cards from the passages that struck you.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/109/"
+    ]
+  },
+  "selective-echoing": {
+    "description": "Zoning out during an audiobook? Every few sentences, repeat out loud a word or phrase that strikes, delights or confuses you.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/109/"
+    ]
+  },
   "g-ray-vision": {
     "episode": 94
   },
