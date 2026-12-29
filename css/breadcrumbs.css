@@ -1,0 +1,28 @@
+/* One 10px tile from the page background, turned into a diamond. */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  --diamond-gap: .5em;
+}
+
+p.breadcrumbs { --diamond-gap: .55em; }
+
+.breadcrumbs > span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 10px;
+  height: 10px;
+  margin-inline: var(--diamond-gap);
+  background: #434a54 url("../assets/images/random_grey_variations.png") -160px -30px no-repeat;
+  transform: rotate(45deg);
+  opacity: .68;
+}
+
+/* Each deeper level retains 65% of the previous diamond's opacity. */
+.breadcrumbs > span + span::before { opacity: .442; }
+
+@media (forced-colors: active) {
+  .breadcrumbs > span::before { outline: 1px solid CanvasText; }
+}
