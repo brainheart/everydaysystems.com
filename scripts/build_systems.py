@@ -59,7 +59,11 @@ def build(podcast_root):
         url = pages['homepages'].get(s['id'])
         if not url or not url.startswith('https://'):
             raise ValueError(f"Choose a landing page or episode for {s['id']} in metadata/system-pages.json")
-        description = escape(pages['descriptions'].get(s['id']) or s.get('description') or '—')
+        text = (pages['descriptions'].get(s['id']) or s.get('description') or '').strip()
+        if text and not text.rstrip("'\"”’)").endswith(('.', '!', '?', '…')):
+            text += '.'
+        pages['descriptions'][s['id']] = text
+        description = escape(text or '—')
         if s['id'] in pages['italic_descriptions']:
             description = f'<em>{description}</em>'
         row = f'<tr><td class="system-name"><a href="{escape(url)}">{escape(s["name"])}</a></td>'

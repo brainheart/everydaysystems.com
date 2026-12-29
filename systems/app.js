@@ -56,7 +56,8 @@
         unique.find(e => e.kind === 'focus')?.url || unique.find(e => e.kind === 'mention')?.url;
       const episode = byNumber.get(pages.blurb_episodes?.[system.id]);
       const blurb = episode?.systems?.focus?.includes(system.id) && episode.blurb;
-      const description = blurb || pages.descriptions?.[system.id] || system.description || '';
+      const text = (blurb || pages.descriptions?.[system.id] || system.description || '').trim();
+      const description = text && !/[.!?…]["'”’)]*$/.test(text) ? text + '.' : text;
       const latest = unique.findLast(e => day(e.date) <= today);
       const reviewedMonth = pages.practice_review?.reviewed_month;
       const status = pages.practice_review?.systems?.[system.id];

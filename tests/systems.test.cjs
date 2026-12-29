@@ -85,6 +85,7 @@ test('curated references use real dates and resolve to the saved catalog', () =>
   const ids = new Set(rows.map(r=>r.id));
   const dedicated = JSON.parse(fs.readFileSync(path.join(root,'metadata/system-pages.json'),'utf8')).homepages;
   for (const row of rows) {
+    assert.match(row.description, /[.!?…]["'”’)]*$/, row.id);
     assert.ok(row.url?.startsWith('https://'),row.id);
     if (new URL(row.url).hostname === 'podcast.everydaysystems.com') {
       assert.ok(row.events.some(e=>e.kind==='focus' && e.url===row.url),row.id);
@@ -110,11 +111,11 @@ test('last mention follows published references, with unknown dates always last'
   assert.deepEqual(selectRows(rows,readState('?sort=last&dir=asc',catalog.groups)).map(r=>r.id),['a','b','c']);
 });
 
-test('a selected episode supplies its exact blurb, with saved and editorial fallbacks', () => {
+test('a selected episode supplies its punctuated blurb, with saved and editorial fallbacks', () => {
   const copy = {...pages, blurb_episodes:{a:1}, descriptions:{a:'Saved',b:'Local'}};
   const updated = episodes.map(e=>({...e,blurb:'Episode '+e.number}));
-  assert.deepEqual(derive(catalog,updated,copy).map(r=>r.description),['Episode 1','Local','']);
-  assert.equal(derive(catalog,episodes,copy)[0].description,'Saved');
+  assert.deepEqual(derive(catalog,updated,copy).map(r=>r.description),['Episode 1.','Local.','']);
+  assert.equal(derive(catalog,episodes,copy)[0].description,'Saved.');
 });
 
 test('practice review stays separate from references; new systems remain unreviewed', () => {

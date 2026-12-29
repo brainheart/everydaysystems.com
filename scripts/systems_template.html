@@ -8,8 +8,8 @@
   <link rel="canonical" href="https://everydaysystems.com/systems/">
   <link rel="stylesheet" href="/css/breadcrumbs.css?v=1">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="stylesheet" href="style.css?v=14">
-  <script defer src="app.js?v=15"></script>
+  <link rel="stylesheet" href="style.css?v=15">
+  <script defer src="app.js?v=16"></script>
 </head>
 <body><main id="main">
   <header class="page-head"><h1 class="breadcrumbs"><a href="/">Everyday Systems</a> <span>Systems Table</span></h1>
@@ -27,20 +27,20 @@
     <div id="chips" class="chips" aria-label="Active filters"></div>
   </section>
   <div class="results-bar"><span id="results" role="status">Systems and their first and last mentions</span><div class="actions" id="actions" hidden><button id="download" type="button">Download CSV</button></div></div>
-  <div class="table-wrap" tabindex="0" aria-label="Systems table; scroll horizontally on small screens">
+  <div class="table-wrap">
     <table><caption>Everyday Systems, first and last mentions, and podcast and page timelines</caption><thead><tr>
       <th scope="col" data-key="name"><button type="button" data-sort="name">System <span class="sort-indicator"></span></button></th>
       <th scope="col" class="description-heading">Description</th>
-      <th scope="col" data-key="family"><button type="button" data-sort="family">System family <span class="sort-indicator"></span></button></th>
+      <th scope="col" data-key="family"><button type="button" data-sort="family" aria-label="System family"><span class="full-label">System family</span><span class="short-label" aria-hidden="true">Family</span> <span class="sort-indicator"></span></button></th>
       <th scope="col" data-key="topic"><button type="button" data-sort="topic">Topics <span class="sort-indicator"></span></button></th>
       <th scope="col" data-key="live">
         <div class="live-heading"><button type="button" data-sort="live">Live? <span class="sort-indicator"></span></button><button type="button" id="live-help" data-help data-tooltip="Is Reinhard still practicing this system? Yes and No reflect his review as of <!--REVIEW_MONTH-->, with a refresh planned each December. This is personal practice status, independent of how recently a system was mentioned. New systems remain Unreviewed until checked." aria-label="About Live status" aria-expanded="false" aria-controls="tooltip">ⓘ</button></div>
         <span class="review-month"><!--REVIEW_MONTH--></span>
       </th>
-      <th scope="col" data-key="first"><button type="button" data-sort="first" title="Earliest dated source indexed here; click to sort">First mentioned <span class="sort-indicator"></span></button></th>
-      <th scope="col" data-key="last"><button type="button" data-sort="last" title="Latest dated podcast or web reference through today. Click to see the most recent first.">Last mentioned <span class="sort-indicator"></span></button></th>
-      <th scope="col" data-key="activity" class="numeric"><button type="button" data-sort="activity" title="Total indexed podcast and web references. Click to sort by count.">References <span class="sort-indicator"></span></button></th>
-      <th scope="col"><button type="button" id="timeline-help" data-legend aria-label="Podcast and page timeline: show legend" aria-expanded="false" aria-controls="tooltip">Podcast &amp; page timeline <span aria-hidden="true">ⓘ</span></button><div id="axis" class="axis" aria-hidden="true"></div></th>
+      <th scope="col" data-key="first"><button type="button" data-sort="first" title="Earliest dated source indexed here; click to sort" aria-label="First mentioned"><span class="full-label">First mentioned</span><span class="short-label" aria-hidden="true">First</span> <span class="sort-indicator"></span></button></th>
+      <th scope="col" data-key="last"><button type="button" data-sort="last" title="Latest dated podcast or web reference through today. Click to see the most recent first." aria-label="Last mentioned"><span class="full-label">Last mentioned</span><span class="short-label" aria-hidden="true">Last</span> <span class="sort-indicator"></span></button></th>
+      <th scope="col" data-key="activity" class="numeric"><button type="button" data-sort="activity" title="Total indexed podcast and web references. Click to sort by count." aria-label="References"><span class="full-label">References</span><span class="short-label" aria-hidden="true">Refs</span> <span class="sort-indicator"></span></button></th>
+      <th scope="col"><button type="button" id="timeline-help" data-legend aria-label="Podcast and page timeline: show legend" aria-expanded="false" aria-controls="tooltip"><span class="full-label">Podcast &amp; page timeline</span><span class="short-label" aria-hidden="true">Timeline</span> <span aria-hidden="true">ⓘ</span></button><div id="axis" class="axis" aria-hidden="true"></div></th>
     </tr></thead><tbody id="rows"><!--SYSTEM_ROWS--></tbody></table>
   </div>
   <details class="coverage"><summary>About the dates and timeline</summary><p id="coverage-note"></p><p>Last mentioned links to the most recent indexed podcast episode or web page through today. Click the heading once for newest first and again for oldest first.</p><p>Hover or focus a mark for its title and date; click to open the source. Numbered marks group nearby references: hover, focus, or tap to choose a source. All reference types share one line, so nearby marks can overlap. Click a References count for the full readable source list. Hover, focus, or tap the timeline heading for its legend. The colored line runs from the first to the latest reference, with gray before and after; it shows the span of documented activity, not continuous use. A single dated reference has a narrow colored marker. Family colors match the podcast table.</p><p>References counts the indexed podcast episodes and web pages for each system, counting each source once per date. Click the column heading to sort by total activity. The timeline starts in the year of the earliest indexed source and ends today. Earlier sources can be added as they are verified.</p></details>

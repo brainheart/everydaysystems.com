@@ -204,19 +204,30 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     await page.locator('[data-sort="topic"]').click();
     assert.equal(await page.locator('th[data-key="topic"]').getAttribute('aria-sort'),'ascending');
     await page.locator('[data-sort="first"]').click();
+    for (const width of [320,375,390,430,768,1024]) {
+      await page.setViewportSize({width,height:844});
+      await page.evaluate(() => document.fonts.ready);
+      assert.ok(await fullHeight());
+      assert.ok(await page.locator('h1').evaluate(h => h.offsetHeight < 1.5 * parseFloat(getComputedStyle(h).fontSize)), 'Single-line title at ' + width);
+      assert.ok(await page.locator('.table-wrap').evaluate(el=>el.scrollWidth <= el.clientWidth));
+      assert.ok(await page.locator('thead button').evaluateAll(list=>list.every(b=>b.scrollWidth <= b.clientWidth)));
+    }
     await page.setViewportSize({width:390,height:844});
-    assert.ok(await fullHeight());
-    assert.ok(await page.locator('#no-s-diet .topics').evaluate(el=>el.getBoundingClientRect().right <= innerWidth));
-    assert.equal(await page.locator('#no-s-diet').evaluate(row =>
-      row.querySelector('.timeline-cell').getBoundingClientRect().top === row.querySelector('.live-status').getBoundingClientRect().top),true);
+    for (const key of ['name','family','topic','live','activity','first','last']) {
+      const button = page.locator(`[data-sort="${key}"]`), heading = page.locator(`th[data-key="${key}"]`);
+      await button.click();
+      const direction = await heading.getAttribute('aria-sort');
+      await button.click();
+      assert.deepEqual([direction,await heading.getAttribute('aria-sort')].sort(),['ascending','descending']);
+    }
+    await page.locator('[data-sort="first"]').click();
+    await liveHelp.scrollIntoViewIfNeeded();
     await liveHelp.click();
     assert.equal(await page.locator('#tooltip').isVisible(),true);
     assert.match(await page.locator('#tooltip').textContent(),/December 2026/);
     await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
-    assert.ok(await page.locator('.table-wrap').evaluate(el=>el.scrollWidth > el.clientWidth));
     assert.ok(await page.locator('#no-s-diet .description').evaluate(el=>el.getBoundingClientRect().right <= innerWidth));
-    await page.locator('.table-wrap').evaluate(el=>{el.scrollLeft=el.scrollWidth;});
     await page.locator('#no-s-diet .reference-count a').click();
     assert.equal(await page.locator('#no-s-diet .references li').count(),69);
     await page.screenshot({path:'/tmp/systems-mobile.png'});
@@ -284,6 +295,6 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.equal(await staticPage.locator('#rows tr').first().locator('.reference-count').textContent(),'69');
     assert.equal(await staticPage.locator('#rows tr').first().locator('.first-date a').getAttribute('href'),'https://nosdiet.com/group/1.html');
     assert.equal(await staticPage.locator('#rows tr').first().locator('.last-date a').getAttribute('href'),'https://podcast.everydaysystems.com/episode/108/');
-    console.log('Passed: compact timelines, hover/keyboard clusters, source links, filters, sort, fresh deep links, Back, all matching rows, full CSV, empty results, mobile scrolling, live updates, offline fallback, and no-JS content.');
+    console.log('Passed: compact timelines, hover/keyboard clusters, source links, filters, sort, fresh deep links, Back, all matching rows, full CSV, empty results, responsive mobile sorting, live updates, offline fallback, and no-JS content.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode=1; });
