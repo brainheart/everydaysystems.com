@@ -38,7 +38,7 @@
     "habit-traffic-light": true,
     "negative-tracking": true,
     "personal-punch-cards": true,
-    "habitcal": true,
+    "habitcal": false,
     "lifelog": true,
     "mantrafication": true,
     "loose-lips": true,

@@ -138,5 +138,5 @@ test('December 2026 review marks the specified systems as not live', () => {
   const review = JSON.parse(fs.readFileSync(path.resolve(__dirname,'../metadata/system-practice.json'),'utf8'));
   assert.equal(review.reviewed_month,'2026-12');
   assert.deepEqual(Object.keys(review.systems).filter(id=>!review.systems[id]).sort(),
-    ['chain-self-command','monthly-resolution','no-solitary-snacking','personal-olympics','scribal-filter']);
+    ['chain-self-command','habitcal','monthly-resolution','no-solitary-snacking','personal-olympics','scribal-filter']);
 });
