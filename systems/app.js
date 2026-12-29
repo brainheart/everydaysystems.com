@@ -72,7 +72,9 @@
     const topic = (p.get('topic') || '').toLowerCase();
     state.topic = topics.find(t => t.label.toLowerCase() === topic || t.aliases?.includes(topic))?.label.toLowerCase() || '';
     state.live = ['yes', 'no'].includes(p.get('live')) ? p.get('live') : '';
-    state.families = [...new Set((p.get('families') || '').split(','))].filter(id => groups.some(g => g.id === id));
+    const families = (p.get('families') || '').split(',')
+      .map(id => groups.find(g => g.aliases?.includes(id))?.id || id);
+    state.families = [...new Set(families)].filter(id => groups.some(g => g.id === id));
     // Old links that sorted the separate source-title column now sort its date.
     state.sort = keys.includes(p.get('sort')) ? p.get('sort') : defaults.sort;
     state.dir = ['asc', 'desc'].includes(p.get('dir')) ? p.get('dir') : defaultDirection(state.sort);

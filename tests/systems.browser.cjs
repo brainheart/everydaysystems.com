@@ -263,6 +263,10 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     assert.equal(await updated.locator('#empty-source-test .last-date').textContent(),'Unknown');
     assert.equal(await updated.locator('#empty-source-test .life-span').count(),0);
     const all = await context.newPage();
+    await all.goto(base+'/systems/?families=body-input,body-output');
+    assert.equal(await all.locator('#rows tr').count(),9);
+    assert.equal(await all.locator('#families [data-family="body"]').getAttribute('aria-pressed'),'true');
+    assert.ok(await all.locator('#no-s-diet').isVisible() && await all.locator('#shovelglove').isVisible());
     await all.goto(base+'/systems/?size=25&page=2');
     const links = async tab => tab.locator('#rows .system-name a').evaluateAll(nodes =>
       Object.fromEntries(nodes.map(a=>[a.textContent,a.href])));
