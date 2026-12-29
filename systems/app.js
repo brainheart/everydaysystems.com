@@ -3,7 +3,7 @@
   'use strict';
   const PODCAST = 'https://podcast.everydaysystems.com';
   const keys = ['name', 'family', 'topic', 'live', 'first', 'last', 'activity'];
-  const defaults = {q: '', topic: '', families: [], live: '', sort: 'first', dir: 'asc', page: 1, size: 25};
+  const defaults = {q: '', topic: '', families: [], live: '', sort: 'first', dir: 'asc'};
   const liveLabels = {yes: 'Yes', no: 'No', unknown: 'Unreviewed'};
   const liveKey = value => value === true ? 'yes' : value === false ? 'no' : 'unknown';
   const reviewMonth = value => /^\d{4}-(0[1-9]|1[0-2])$/.test(value || '') ? new Date(value + '-01T00:00:00Z').toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'}) : '';
@@ -75,8 +75,6 @@
     // Old links that sorted the separate source-title column now sort its date.
     state.sort = keys.includes(p.get('sort')) ? p.get('sort') : defaults.sort;
     state.dir = ['asc', 'desc'].includes(p.get('dir')) ? p.get('dir') : defaultDirection(state.sort);
-    state.size = [25, 50, 100].includes(Number(p.get('size'))) ? Number(p.get('size')) : defaults.size;
-    state.page = Math.min(10000, Math.max(1, parseInt(p.get('page'), 10) || 1));
     return state;
   }
 
@@ -192,7 +190,7 @@
 
   function syncURL() {
     const p = new URLSearchParams();
-    for (const key of ['q', 'topic', 'live', 'sort', 'dir', 'size', 'page']) if (state[key] !== defaults[key] || (key === 'dir' && state.dir !== defaultDirection(state.sort))) p.set(key, state[key]);
+    for (const key of ['q', 'topic', 'live', 'sort', 'dir']) if (state[key] !== defaults[key] || (key === 'dir' && state.dir !== defaultDirection(state.sort))) p.set(key, state[key]);
     if (state.families.length) p.set('families', state.families.join(','));
     history.replaceState(null, '', location.pathname + (p.size ? '?' + p : '') + location.hash);
   }
@@ -203,9 +201,7 @@
     scale = bounds(rows);
     scale.width = $('axis').clientWidth;
     filtered = selectRows(rows, state);
-    const totalPages = Math.max(1, Math.ceil(filtered.length / state.size));
-    state.page = Math.min(state.page, totalPages);
-    $('search').value = state.q; $('page-size').value = state.size;
+    $('search').value = state.q;
     $('live').value = state.live;
     $('topic').value = state.topic;
     $('families').innerHTML = '<span class="filter-label">Families</span>' + data.catalog.groups.map(g => `<button class="family" data-family="${escape(g.id)}" style="--tag-color:${color(g.color)}" aria-pressed="${state.families.includes(g.id)}">${escape(g.label)} <span>${rows.filter(r => r.group === g.id).length}</span></button>`).join('');
@@ -213,7 +209,7 @@
     if (state.topic) chips.push(['topic', 'Topic: ' + $('topic').selectedOptions[0].text]);
     $('chips').innerHTML = chips.map(([key, label]) => `<button data-remove="${escape(key)}" aria-label="Remove filter ${escape(label)}">${escape(label)} ×</button>`).join('');
     $('clear').disabled = chips.length === 0;
-    $('results').textContent = `${filtered.length} of ${rows.length} systems` + (filtered.length ? ` · ${1 + (state.page - 1) * state.size}–${Math.min(state.page * state.size, filtered.length)}` : ' · No matches');
+    $('results').textContent = `${filtered.length} of ${rows.length} systems` + (filtered.length ? '' : ' · No matches');
     const years = [scale.year];
     for (let y = Math.ceil((scale.year + 1) / 5) * 5; y < new Date(scale.end).getUTCFullYear() - 1; y += 5) years.push(y);
     $('axis').innerHTML = years.map(y => `<span style="left:${2 + 96 * (day(`${y}-01-01`) - scale.start) / (scale.end - scale.start || 1)}%">${y}</span>`).join('') + '<span style="left:98%">Today</span>';
@@ -222,17 +218,13 @@
       th.setAttribute('aria-sort', active ? state.dir === 'asc' ? 'ascending' : 'descending' : 'none');
       th.querySelector('.sort-indicator').textContent = active ? state.dir === 'asc' ? '▲' : '▼' : '↕';
     });
-    $('rows').innerHTML = filtered.slice((state.page - 1) * state.size, state.page * state.size).map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${descriptionHtml(r)}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td>
+    $('rows').innerHTML = filtered.map(r => `<tr id="${escape(r.id)}" style="--tag-color:${r.color}"><td class="system-name">${r.url ? `<a href="${escape(r.url)}">${escape(r.name)}</a>` : escape(r.name)}</td><td class="description">${descriptionHtml(r)}</td><td><button class="family row-family" data-family="${escape(r.group)}" aria-pressed="${state.families.includes(r.group)}">${escape(r.family)}</button></td>
       <td class="topics">${topicButtons(r)}</td>
       <td class="live-status"><span class="live-badge ${liveKey(r.live)}">${liveLabels[liveKey(r.live)]}</span></td><td class="first-date">${dateLink(r.events[0])}</td><td class="last-date">${dateLink(r.latest)}</td><td class="reference-count">${r.activity ? `<a href="#sources-${escape(r.id)}" data-sources="${escape(r.id)}" aria-controls="sources-${escape(r.id)}" aria-expanded="false" aria-label="View ${r.activity} sources for ${escape(r.name)}">${r.activity.toLocaleString()}</a>` : '0'}</td><td class="timeline-cell">${timeline(r)}</td></tr>`).join('') || '<tr><td colspan="9" class="empty">No systems match these filters. Try clearing a filter.</td></tr>';
     const linkedSources = document.getElementById(location.hash.slice(1));
     if (linkedSources?.classList.contains('references')) setSources(linkedSources, true, false);
-    $('pagination').hidden = totalPages <= 1;
-    $('page-label').textContent = `Page ${state.page} of ${totalPages}`;
-    document.querySelectorAll('[data-page]').forEach(b => { b.disabled = ['first', 'prev'].includes(b.dataset.page) ? state.page === 1 : state.page === totalPages; });
     if (sync) syncURL();
   }
-  function change() { state.page = 1; render(); }
   function setSources(panel, open, focus = true) {
     panel.hidden = !open;
     const link = document.querySelector(`[data-sources][aria-controls="${CSS.escape(panel.id)}"]`);
@@ -251,27 +243,25 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { const panel = e.target.closest('.references'); if (panel) setSources(panel, false); } });
   $('controls').hidden = false; $('actions').hidden = false;
-  $('live').addEventListener('change', e => { state.live = e.target.value; change(); });
-  $('topic').addEventListener('change', e => { state.topic = e.target.value; change(); });
+  $('live').addEventListener('change', e => { state.live = e.target.value; render(); });
+  $('topic').addEventListener('change', e => { state.topic = e.target.value; render(); });
   $('coverage-note').textContent = data.pages.coverage_note;
-  $('search').addEventListener('input', e => { state.q = e.target.value.slice(0, 200); change(); });
-  $('page-size').addEventListener('change', e => { state.size = Number(e.target.value); change(); });
-  $('clear').addEventListener('click', () => { state = {...state, q: '', topic: '', families: [], live: ''}; change(); });
+  $('search').addEventListener('input', e => { state.q = e.target.value.slice(0, 200); render(); });
+  $('clear').addEventListener('click', () => { state = {...state, q: '', topic: '', families: [], live: ''}; render(); });
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.topic) {
       state.topic = state.topic === b.dataset.topic ? '' : b.dataset.topic;
-      change();
+      render();
       $('topic').focus();
     }
     if (b.dataset.family) {
       const id = b.dataset.family;
-      state.families = state.families.includes(id) ? state.families.filter(x => x !== id) : [...state.families, id]; change();
+      state.families = state.families.includes(id) ? state.families.filter(x => x !== id) : [...state.families, id]; render();
       document.querySelector(`#families [data-family="${CSS.escape(id)}"]`)?.focus();
     }
-    if (b.dataset.remove) { const key = b.dataset.remove; if (['q', 'topic', 'live'].includes(key)) state[key] = ''; else state.families = state.families.filter(x => x !== key); change(); $('clear').focus(); }
-    if (b.dataset.sort) { const key = b.dataset.sort; state.dir = state.sort === key ? state.dir === 'asc' ? 'desc' : 'asc' : defaultDirection(key); state.sort = key; change(); }
-    if (b.dataset.page) { const last = Math.max(1, Math.ceil(filtered.length / state.size)); state.page = ({first: 1, prev: state.page - 1, next: state.page + 1, last})[b.dataset.page]; render(); }
+    if (b.dataset.remove) { const key = b.dataset.remove; if (['q', 'topic', 'live'].includes(key)) state[key] = ''; else state.families = state.families.filter(x => x !== key); render(); $('clear').focus(); }
+    if (b.dataset.sort) { const key = b.dataset.sort; state.dir = state.sort === key ? state.dir === 'asc' ? 'desc' : 'asc' : defaultDirection(key); state.sort = key; render(); }
   });
   $('download').addEventListener('click', () => {
     const url = URL.createObjectURL(new Blob(['\uFEFF' + csv(filtered, data.pages.practice_review?.reviewed_month)], {type: 'text/csv;charset=utf-8'}));

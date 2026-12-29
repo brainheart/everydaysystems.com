@@ -53,7 +53,7 @@ test('URL state discards invalid keys, dates, families and sizes', () => {
   const state = readState('?sort=__proto__&dir=no&from=2002-02-31&families=body,unknown,body&size=-1&page=-10', catalog.groups);
   assert.equal(state.sort,'first'); assert.equal(state.dir,'asc');
   assert.deepEqual(readState('?from=2003-02-01&to=2004-01-01',catalog.groups),readState('',catalog.groups));
-  assert.deepEqual(state.families,['body']); assert.equal(state.size,25); assert.equal(state.page,1);
+  assert.deepEqual(state.families,['body']); assert.ok(!('size' in state) && !('page' in state));
 });
 test('timeline uses earliest indexed year through today, never future publication dates', () => {
   const rows = derive(catalog, [...episodes,{number:3,title:'Future',release_date:'2030-01-01',systems:{focus:['a'],mentions:[]}}], pages);
