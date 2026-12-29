@@ -142,7 +142,10 @@
     "episode": 55
   },
   "mantrafication": {
-    "episode": 51
+    "description": "Reflect on what is giving you trouble with your self-improvement efforts. Write up a script for a self-pep talk addressing these issues, no more than a single page. It's OK if it's a little cringy -- if it's not, dig deeper. Record yourself speaking it. Listen to this recorded \"mantra\" every day. Revisit and re-record annually.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/100/"
+    ]
   },
   "loose-lips": {
     "episode": 58
