@@ -259,7 +259,7 @@ const base = process.argv[2] || 'http://127.0.0.1:8765';
     for (const name of ['Combined Arms Reading','Selective Echoing']) {
       assert.equal(destinations[name],'https://podcast.everydaysystems.com/episode/109/');
     }
-    assert.match(await all.locator('#combined-arms-reading .description').textContent(), /Anki cards/);
+    assert.match(await all.locator('#combined-arms-reading .description').textContent(), /cloze-deletion Anki flash cards/);
     assert.match(await all.locator('#selective-echoing .description').textContent(), /repeat out loud/);
     assert.equal(await all.locator('#combined-arms-reading .first-date a').getAttribute('href'),'https://podcast.everydaysystems.com/episode/60/');
     assert.equal(destinations['My Pet Demon'],'https://podcast.everydaysystems.com/episode/79/');
