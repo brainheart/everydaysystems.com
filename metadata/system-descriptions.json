@@ -145,7 +145,10 @@
     ]
   },
   "personal-punch-cards": {
-    "episode": 19
+    "description": "A retro-tech metaphor for analog todo listing.",
+    "sources": [
+      "https://podcast.everydaysystems.com/episode/110/"
+    ]
   },
   "habitcal": {
     "episode": 30
